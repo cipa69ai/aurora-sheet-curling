@@ -49,18 +49,18 @@ export const SHOT_TYPES = [
 
 // 12 practice draw targets: land the stone inside the ring to score.
 export const PRACTICE_TARGETS = [
-  { name:"Button Basics",   x:0,    y:30,   r:0.9,  hint:"Dead weight to the tee" },
-  { name:"Top Four",        x:0,    y:31.1, r:0.8,  hint:"A touch heavy, top of the 4-foot" },
-  { name:"Back Eight",      x:0.7,  y:28.9, r:0.85, hint:"Through the port, settle back" },
-  { name:"Corner Pocket",   x:-1.25,y:30.6, r:0.75, hint:"Wide ice, let it curl home" },
-  { name:"Guard Post",      x:0,    y:26.4, r:0.8,  hint:"Short on purpose: the perfect guard" },
-  { name:"Freeze Frame",    x:0.45, y:30.2, r:0.65, hint:"Feather weight, stop on a dime" },
-  { name:"Split the House", x:-0.9, y:29.2, r:0.7,  hint:"Out-turn, ride the curl in" },
-  { name:"Back Door",       x:0,    y:28.4, r:0.7,  hint:"All the way to the back line" },
-  { name:"Tight Corner",    x:1.35, y:29.6, r:0.65, hint:"Bite the edge of the 12-foot" },
-  { name:"Centre Guard",    x:0.2,  y:25.6, r:0.7,  hint:"Long guard, centre line" },
-  { name:"Button or Bust",  x:0,    y:30,   r:0.45, hint:"Championship weight only" },
-  { name:"Aurora Final",    x:-0.35,y:30.35,r:0.4,  hint:"The shot that wins the dome" },
+  { name:"Button Basics",   x:0,    y:22.0,   r:0.9,  hint:"Dead weight to the tee" },
+  { name:"Top Four",        x:0,    y:22.81, r:0.8,  hint:"A touch heavy, top of the 4-foot" },
+  { name:"Back Eight",      x:0.7,  y:21.19, r:0.85, hint:"Through the port, settle back" },
+  { name:"Corner Pocket",   x:-1.25,y:22.44, r:0.75, hint:"Wide ice, let it curl home" },
+  { name:"Guard Post",      x:0,    y:19.36, r:0.8,  hint:"Short on purpose: the perfect guard" },
+  { name:"Freeze Frame",    x:0.45, y:22.15, r:0.65, hint:"Feather weight, stop on a dime" },
+  { name:"Split the House", x:-0.9, y:21.41, r:0.7,  hint:"Out-turn, ride the curl in" },
+  { name:"Back Door",       x:0,    y:20.83, r:0.7,  hint:"All the way to the back line" },
+  { name:"Tight Corner",    x:1.35, y:21.71, r:0.65, hint:"Bite the edge of the 12-foot" },
+  { name:"Centre Guard",    x:0.2,  y:18.77, r:0.7,  hint:"Long guard, centre line" },
+  { name:"Button or Bust",  x:0,    y:22.0,   r:0.45, hint:"Championship weight only" },
+  { name:"Aurora Final",    x:-0.35,y:22.26,r:0.4,  hint:"The shot that wins the dome" },
 ];
 
 export const COMMENTARY = {

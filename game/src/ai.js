@@ -40,35 +40,35 @@ function candidates(stones, team, ctx){
   const add = (kind, angle, weight, spin, label)=>list.push({kind, angle, weight, spin, label});
   const aimAt = (x,y)=>Math.atan2(x, y);
   // Draws: button, top four, back eight, corners — both turns.
-  const drawSpots = [[0,30],[0,31.0],[0.75,29.1],[-0.75,29.1],[0.9,30.5],[-0.9,30.5],[0,28.7],[1.25,30.2],[-1.25,30.2]];
+  const drawSpots = [[0,22],[0,22.7],[0.75,21.3],[-0.75,21.3],[0.9,22.4],[-0.9,22.4],[0,21.0],[1.25,22.1],[-1.25,22.1]];
   for(const [x,y] of drawSpots) for(const spin of [-0.85,0.85]){
     // Aim wide of the target to allow for curl: offset opposite the turn.
-    add("draw", aimAt(x - spin*0.55, y), Math.sqrt(Math.max(0.2,(y)/30))*1.0, spin, "Draw");
+    add("draw", aimAt(x - spin*0.55, y), Math.sqrt(Math.max(0.2,(y)/22))*1.0, spin, "Draw");
   }
   // Guards: centre and corner, protecting the house.
-  for(const [x,y] of [[0,26.6],[0.55,27.3],[-0.55,27.3],[0,25.8],[1.0,27.6],[-1.0,27.6]])
+  for(const [x,y] of [[0,19.5],[0.55,20.0],[-0.55,20.0],[0,18.9],[1.0,20.2],[-1.0,20.2]])
     for(const spin of [-0.7,0.7])
-      add("guard", aimAt(x - spin*0.45, y), Math.sqrt(y/30)*0.995, spin, "Guard");
+      add("guard", aimAt(x - spin*0.45, y), Math.sqrt(y/22)*0.995, spin, "Guard");
   // Take-outs and freezes on opponent stones; raises on own guards.
   for(const s of stones){
     if(s.removed) continue;
     if(s.team===foe && (inHouse(s) || inGuardZone(s))){
       for(const spin of [-0.55,0.55]){
-        add("takeout", aimAt(s.x - spin*0.35, s.y), Math.sqrt(s.y/30)*1.16, spin, "Take-out");
-        add("takeout", aimAt(s.x - spin*0.35, s.y), Math.sqrt(s.y/30)*1.28, spin, "Peel");
-        if(inHouse(s)) add("freeze", aimAt(s.x - spin*0.5, s.y-0.42), Math.sqrt((s.y-0.42)/30)*1.0, spin, "Freeze");
+        add("takeout", aimAt(s.x - spin*0.35, s.y), Math.sqrt(s.y/22)*1.16, spin, "Take-out");
+        add("takeout", aimAt(s.x - spin*0.35, s.y), Math.sqrt(s.y/22)*1.28, spin, "Peel");
+        if(inHouse(s)) add("freeze", aimAt(s.x - spin*0.5, s.y-0.42), Math.sqrt((s.y-0.42)/22)*1.0, spin, "Freeze");
       }
     }
     if(s.team===team && inGuardZone(s)){
       for(const spin of [-0.6,0.6])
-        add("raise", aimAt(s.x - spin*0.4, s.y), Math.sqrt(s.y/30)*1.1, spin, "Raise");
+        add("raise", aimAt(s.x - spin*0.4, s.y), Math.sqrt(s.y/22)*1.1, spin, "Raise");
     }
   }
   // Hit-and-roll: clip their stone and roll to the button side.
   const foeBest = stones.filter(s=>!s.removed && s.team===foe && inHouse(s))
     .sort((a,b)=>distToTee(a)-distToTee(b))[0];
   if(foeBest) for(const side of [-1,1])
-    add("takeout", aimAt(foeBest.x + side*0.3, foeBest.y), Math.sqrt(foeBest.y/30)*1.16, side*0.7, "Hit & roll");
+    add("takeout", aimAt(foeBest.x + side*0.3, foeBest.y), Math.sqrt(foeBest.y/22)*1.16, side*0.7, "Hit & roll");
   return list;
 }
 
@@ -79,7 +79,7 @@ export function chooseShot(stones, team, ice, skip, skillMul, ctx, rnd){
   const cands = candidates(stones, team, ctx);
   let best = null;
   for(const c of cands){
-    const drawV = Math.sqrt(2*1.55*ice.speed*30);
+    const drawV = Math.sqrt(2*1.55*ice.speed*22);
     const v = drawV * c.weight;
     const sim = simulate(stones, { team, x:0, vx:Math.sin(c.angle)*v, vy:Math.cos(c.angle)*v, spin:c.spin }, ice, 14);
     // Hog-line violation in simulation = wasted stone.

@@ -9,7 +9,7 @@ import { SHEET, makeStone, stepPhysics, simulate, deliveryVelocity, scoreEnd, in
 import { chooseShot } from "./ai.js";
 import * as Audio from "./audio.js";
 import { W, H, drawBackdrop, drawSheet, drawBrushTrail, drawStone, drawSweepers, drawAim,
-         drawLeftPanel, drawRightPanel, drawBanner, screenToWorld, wx, wy, rr, panel, text, wrapText } from "./render.js";
+         drawLeftPanel, drawRightPanel, drawBanner, screenToWorld, SX, SY, SCALE_X, SCALE_Y, rr, panel, text, wrapText } from "./render.js";
 
 const canvas = document.getElementById("game");
 const c = canvas.getContext("2d");
@@ -82,8 +82,8 @@ function startEnd(){
 function setupPractice(){
   G.stones=[]; const t=PRACTICE_TARGETS[G.practiceIdx];
   // Later targets get blocker guards to curl around.
-  if(G.practiceIdx>=4) addStoneAt(1, t.x*0.4, 26.8);
-  if(G.practiceIdx>=8) addStoneAt(1, -t.x*0.5, 28.2);
+  if(G.practiceIdx>=4) addStoneAt(1, t.x*0.4, 19.6);
+  if(G.practiceIdx>=8) addStoneAt(1, -t.x*0.5, 20.7);
   G.commentary=t.name+": "+t.hint+".";
 }
 function addStoneAt(team,x,y){ const s=makeStone(team,x,y); s.delivered=true; G.stones.push(s); return s; }
@@ -109,39 +109,40 @@ function buildButtons(){
   if(G.screen==="menu"){ buildMenuButtons(); return; }
   if(G.screen==="over"){
     G.buttons=[
-      {id:"rematch",x:886,y:150,w:314,h:56,label:"PLAY AGAIN",sub:"Same mode, fresh sheet"},
-      {id:"menu",x:886,y:216,w:314,h:56,label:"MAIN MENU",sub:"Championship ladder & modes"},
+      {id:"rematch",x:462,y:540,w:370,h:64,label:"PLAY AGAIN",sub:"Same mode, fresh sheet"},
+      {id:"menu",x:852,y:540,w:370,h:64,label:"MAIN MENU",sub:"Championship ladder & modes"},
     ]; return;
   }
   if(isHuman(G.turnTeam) && (G.phase==="aim"||G.phase==="charge")){
     SHOT_TYPES.forEach((s,i)=>{
-      G.buttons.push({id:"shot:"+s.id,x:886,y:118+i*52,w:314,h:45,
+      G.buttons.push({id:"shot:"+s.id,x:462+(i%3)*262,y:532+Math.floor(i/3)*46,w:252,h:40,
         label:s.key+"  "+s.name, sub:s.desc, active:G.shotType.id===s.id,
         right:Math.round(powerFromWeight(s.weight)*100)+"%"});
     });
-    G.buttons.push({id:"spin",x:886,y:118+5*52,w:314,h:40,
+    G.buttons.push({id:"spin",x:462+2*262,y:532+46,w:252,h:40,
       label:"TURN: "+(G.spin>0.15?"OUT-TURN →":G.spin<-0.15?"← IN-TURN":"STRAIGHT"),
       sub:"Q / E or click — curl bends the late line"});
   } else if(G.phase==="sliding"){
-    G.buttons=[{id:"sweepbtn",x:886,y:150,w:314,h:72,label:G.sweep.active?"SWEEPING HARD!":"SWEEP!",
+    G.buttons=[{id:"sweepbtn",x:462,y:536,w:500,h:66,label:G.sweep.active?"SWEEPING HARD!":"SWEEP!",
       sub:"Hold SPACE or wiggle the mouse — straighter + farther",active:G.sweep.active},
-      {id:"fast",x:886,y:234,w:314,h:48,label:"FAST-FORWARD  (F)",sub:"Speed the slide up",active:G.fast}];
+      {id:"fast",x:982,y:536,w:240,h:66,label:"FAST-FORWARD  (F)",sub:"Speed the slide up",active:G.fast}];
   } else {
-    G.buttons=[{id:"wait",x:886,y:150,w:314,h:56,label:G.phase==="endpause"?"END COMPLETE":"STONE RUNNING…",
+    G.buttons=[{id:"wait",x:462,y:536,w:500,h:66,label:G.phase==="endpause"?"END COMPLETE":"STONE RUNNING…",
       sub:G.lastShotLabel||"Watch the line, call the sweep"}];
   }
 }
 function buildMenuButtons(){
   const ladder=store.get("ladder",0);
+  const mb=(id,i,label,sub,right)=>({id,x:462+(i%4)*196,y:532+Math.floor(i/4)*62,w:188,h:56,label,sub,right});
   G.buttons=[
-    {id:"championship",x:886,y:118,w:314,h:62,label:"CHAMPIONSHIP",sub:"8 ends vs "+currentSkip().name+" · match "+(G.skipIdx+1)+"/12",right:ladder>=12?"★":""},
-    {id:"quick",x:886,y:190,w:314,h:56,label:"QUICK MATCH",sub:DIFFICULTIES[G.diffIdx].name+" · "+G.endsTotal+" ends · "+G.arena.name},
-    {id:"practice",x:886,y:256,w:314,h:56,label:"DRAW CHALLENGE",sub:"12 practice targets, gold-ring scoring"},
-    {id:"versus",x:886,y:322,w:314,h:56,label:"TWO PLAYERS",sub:"Hot-seat, same keyboard & mouse"},
-    {id:"arena",x:886,y:388,w:314,h:48,label:"ARENA: "+G.arena.name.toUpperCase(),sub:G.arena.city+" — click to change sheet"},
-    {id:"diff",x:886,y:444,w:314,h:48,label:"DIFFICULTY: "+DIFFICULTIES[G.diffIdx].name.toUpperCase(),sub:DIFFICULTIES[G.diffIdx].desc},
-    {id:"ends",x:886,y:500,w:314,h:48,label:"ENDS: "+G.endsTotal,sub:"Click: 4 / 6 / 8 / 10 ends"},
-    {id:"help",x:886,y:556,w:314,h:48,label:"HOW TO PLAY  (H)",sub:"Aim, weight, turn, sweeping, scoring"},
+    mb("championship",0,"CHAMPIONSHIP","8 ends vs "+currentSkip().name,ladder>=12?"★":""),
+    mb("quick",1,"QUICK MATCH",DIFFICULTIES[G.diffIdx].name+" · "+G.endsTotal+" ends"),
+    mb("practice",2,"DRAW CHALLENGE","12 gold-ring targets"),
+    mb("versus",3,"TWO PLAYERS","Hot-seat, one mouse"),
+    mb("arena",4,"ARENA",G.arena.name+" · "+G.arena.city),
+    mb("diff",5,"DIFFICULTY",DIFFICULTIES[G.diffIdx].name),
+    mb("ends",6,"ENDS: "+G.endsTotal,"Click: 4 / 6 / 8 / 10"),
+    mb("help",7,"HOW TO PLAY (H)","Aim · weight · sweep"),
   ];
 }
 
@@ -371,7 +372,7 @@ function update(dt){
   if(G.screen!=="play") return;
   if(G.phase==="aim"&&isHuman(G.turnTeam)){
     const mw=screenToWorld(G.mouse.x,G.mouse.y);
-    if(G.mouse.x>420&&G.mouse.x<860)
+    if(G.mouse.y>120&&G.mouse.y<510)
       G.aimAngle=clamp(Math.atan2(mw.x,Math.max(8,mw.y)),-0.14,0.14);
     if(keys["a"]) G.aimAngle=clamp(G.aimAngle-0.05*dt,-0.14,0.14);
     if(keys["d"]) G.aimAngle=clamp(G.aimAngle+0.05*dt,-0.14,0.14);
@@ -474,39 +475,39 @@ function draw(){
 }
 function drawPracticeTarget(){
   const t=PRACTICE_TARGETS[G.practiceIdx];
-  const x=wx(t.x),y=wy(t.y),r=t.r*66;
-  c.beginPath();c.arc(x,y,r,0,6.29);c.fillStyle="rgba(245,158,11,0.30)";c.fill();
+  const x=SX(t.y),y=SY(t.x),r=t.r*SCALE_Y;
+  c.beginPath();c.ellipse(x,y,t.r*SCALE_X,r,0,0,6.29);c.fillStyle="rgba(245,158,11,0.30)";c.fill();
   c.strokeStyle="#f59e0b";c.lineWidth=3.5;c.setLineDash([9,6]);c.stroke();c.setLineDash([]);
   c.beginPath();c.arc(x,y,5,0,6.29);c.fillStyle="#f59e0b";c.fill();
   text(c,"TARGET: "+t.name.toUpperCase(),x,y-r-14,13,"#92400e","center",900);
 }
 function drawMenuOverlay(){
-  panel(c,86,120,308,520,"rgba(6,28,48,0.94)");
-  text(c,"CHAMPIONSHIP LADDER",240,148,16,"#7dd3fc","center",900);
+  panel(c,52,140,330,346,"rgba(6,28,48,0.94)");
+  text(c,"CHAMPIONSHIP LADDER — 12 SKIPS",217,162,15,"#7dd3fc","center",900);
   const ladder=store.get("ladder",0);
   SKIPS.forEach((s,i)=>{
-    const y=176+i*36;
-    if(i===G.skipIdx){ rr(c,100,y-15,280,31,8); c.fillStyle="rgba(14,116,144,0.85)"; c.fill();
+    const y=188+i*24.5;
+    if(i===G.skipIdx){ rr(c,64,y-11,306,23,7); c.fillStyle="rgba(14,116,144,0.85)"; c.fill();
       c.strokeStyle="#22d3ee"; c.stroke(); }
-    c.fillStyle=s.color; c.beginPath(); c.arc(118,y,8,0,6.29); c.fill();
-    text(c,(i+1)+". "+s.name,134,y,14.5,i<ladder?"#86efac":"#ffffff","left",800);
-    text(c,i<ladder?"BEATEN":i===G.skipIdx?"NEXT MATCH":s.country,368,y,11.5,
+    c.fillStyle=s.color; c.beginPath(); c.arc(80,y,7,0,6.29); c.fill();
+    text(c,(i+1)+". "+s.name,94,y,13.5,i<ladder?"#86efac":"#ffffff","left",800);
+    text(c,i<ladder?"BEATEN":i===G.skipIdx?"NEXT MATCH":s.country,360,y,11,
       i<ladder?"#86efac":i===G.skipIdx?"#fbbf24":"#7ba7c4","right",900);
   });
-  text(c,"Beat all 12 skips to lift the Aurora Trophy.",240,618,12.5,"#bae6fd","center",700);
+  text(c,"Beat all 12 skips to lift the Aurora Trophy.",217,472,12,"#bae6fd","center",700);
 }
 function drawOverOverlay(){
-  panel(c,96,150,288,300,"rgba(6,28,48,0.94)");
-  text(c,G.mode==="practice"?"DRAW CHALLENGE":"FINAL RESULT",240,184,16,"#7dd3fc","center",900);
-  text(c,G.teams[0].score+" — "+G.teams[1].score,240,238,52,"#ffffff","center",900);
-  text(c,G.teams[0].name+" vs "+G.teams[1].name,240,282,14,"#bae6fd","center",700);
+  panel(c,52,140,340,300,"rgba(6,28,48,0.94)");
+  text(c,G.mode==="practice"?"DRAW CHALLENGE":"FINAL RESULT",222,168,16,"#7dd3fc","center",900);
+  text(c,G.teams[0].score+" — "+G.teams[1].score,222,216,52,"#ffffff","center",900);
+  text(c,G.teams[0].name+" vs "+G.teams[1].name,222,256,14,"#bae6fd","center",700);
   const rows=G.mode==="practice"
     ? [["Practice score",G.practiceScore+" / 1200"],["Targets",G.practiceStones+" / 12"]]
     : [["Your shots",G.stats.shots],["Stones in house",G.stats.drawsIn],
        ["Take-outs called",G.stats.takeouts],["Points scored",G.stats.points],
        ["Sweeping time",G.stats.sweeps.toFixed(0)+"s"]];
-  rows.forEach((r,i)=>{ text(c,r[0],122,326+i*30,14,"#a5d8f5","left",700);
-    text(c,String(r[1]),358,326+i*30,15,"#ffffff","right",900); });
+  rows.forEach((r,i)=>{ text(c,r[0],76,292+i*28,14,"#a5d8f5","left",700);
+    text(c,String(r[1]),368,292+i*28,15,"#ffffff","right",900); });
 }
 function drawHelp(){
   panel(c,240,86,800,548,"rgba(5,24,42,0.97)");
@@ -534,7 +535,7 @@ function demoSheet(){
   G.stones=[]; G.end=5; G.hammer=0; G.turnTeam=0; G.stonesThrown=[5,6];
   G.teams[0].score=4; G.teams[1].score=3;
   G.teams[0].ends=[2,0,1,1,null,null,null,null]; G.teams[1].ends=[0,2,0,1,null,null,null,null];
-  const demo=[[0,0.12,30.18],[1,-0.55,29.55],[0,0.85,30.75],[1,0.35,28.95],[0,-1.15,30.9],[1,0.05,26.7],[0,-0.3,27.4]];
+  const demo=[[0,0.12,22.15],[1,-0.55,21.6],[0,0.85,22.6],[1,0.35,21.15],[0,-1.15,22.7],[1,0.05,19.5],[0,-0.3,20.05]];
   demo.forEach(([t,x,y])=>{ const s=addStoneAt(t,x,y); s.angle=x*3+y; });
   updateHouseText();
 }
@@ -550,10 +551,12 @@ function shotScene(name){
     G.showMeters=false; buildButtons(); return;
   }
   if(name==="practice"){
-    G.mode="practice"; G.modeLabel="Practice · Draw Challenge"; G.practiceIdx=10; G.end=11;
+    G.mode="practice"; G.modeLabel="Practice · Draw Challenge"; G.practiceIdx=10; G.end=11; G.endsTotal=12;
+    G.teams[1].name="Gold Ring"; G.teams[1].short="TGT"; G.teams[1].sub="Land inside the ring";
     G.teams[0].score=742; G.teams[1].score=0; G.stonesThrown=[0,0]; G.hammer=0;
-    setupPractice(); G.turnTeam=0; G.phase="aim";
-    G.aimStone=makeStone(0,0,SHEET.hackY); G.spin=-0.85; G.aimAngle=0.03; G.power=0.53;
+    setupPractice(); G.stones.forEach((st,i)=>{ st.x=i?0.95:-0.95; });
+    G.turnTeam=0; G.phase="aim";
+    G.aimStone=makeStone(0,0,SHEET.hackY); G.spin=-0.85; G.aimAngle=0.018; G.power=0.53;
     G.phaseTitle="TARGET 11 / 12"; G.phaseHint="Button or Bust: championship weight only. Hold to charge, release on the draw line.";
     G.commentary="Button or Bust — land it inside the gold ring.";
     updateAimTarget(); updatePreview(); buildButtons(); return;
@@ -570,11 +573,11 @@ function shotScene(name){
   }
   // play: mid-delivery, sweeping hard toward a crowded house
   G.phase="sliding"; G.stonesThrown=[6,6];
-  const st=makeStone(0,0.42,24.6); st.vx=-0.25; st.vy=3.1; st.spin=0.85; st.moving=true; st.delivered=true;
-  st.trail=[]; for(let i=0;i<26;i++) st.trail.push({x:0.62-i*0.008,y:17.5+i*0.28});
+  const st=makeStone(0,0.42,17.3); st.vx=-0.25; st.vy=3.1; st.spin=0.85; st.moving=true; st.delivered=true;
+  st.trail=[]; for(let i=0;i<26;i++) st.trail.push({x:0.62-i*0.008,y:11.2+i*0.27});
   G.stones.push(st); G.delivery=st;
   G.sweep={active:true,power:0.88};
-  for(let i=0;i<42;i++) G.brushTrail.push({x:0.55-i*0.006+(Math.sin(i*1.7)*0.14),y:19.4+i*0.13,age:i*0.045,rot:1.5,sway:Math.sin(i)*5});
+  for(let i=0;i<42;i++) G.brushTrail.push({x:0.55-i*0.006+(Math.sin(i*1.7)*0.14),y:13.6+i*0.11,age:i*0.045,rot:1.5,sway:Math.sin(i)*5});
   G.power=0.68; G.spin=0.85; G.lastShotLabel="Draw";
   G.phaseTitle="STONE AWAY!"; G.phaseHint="Sweeping hard — the line straightens and the stone carries to the button.";
   G.commentary="Sweepers are on it! Draw weight, out-turn, heading for the four-foot…";

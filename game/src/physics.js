@@ -1,9 +1,9 @@
 // AURORA SHEET — curling physics: friction, curl from rotation, stone collisions,
 // sweeping (less friction, straighter line), hog/back lines and house scoring.
-// World units are metres. Hack at y=0, tee (house centre) at y=30, sheet x in [-2.375, 2.375].
+// World units are metres (length compressed for screen). Hack y=0, tee y=22, x in [-2.375, 2.375].
 export const SHEET = {
-  halfWidth: 2.375, hackY: 0, hogY: 21.5, teeY: 30, backY: 31.83,
-  houseR: 1.83, stoneR: 0.19, guardZoneTop: 28.17, // free-guard zone: hog line to tee line
+  halfWidth: 2.375, hackY: 0, hogY: 15.5, teeY: 22, backY: 23.83,
+  houseR: 1.83, stoneR: 0.19, guardZoneTop: 20.17, // free-guard zone: hog line to tee line
 };
 export const FRICTION = 1.55;      // m/s^2 deceleration on fresh pebble
 export const CURL_ACCEL = 0.17;    // peak lateral acceleration from rotation
